@@ -8,35 +8,40 @@
 #define CONNECTION_TIMEOUT 10
 
 // --- Setup ---
-const char* address = "http://95.216.164.138:3001/posts/";
-const char* ssid = "moto_g22_2897";
-const char* password = "eligijus";
+const char *address = "http://95.216.164.138:3001/posts/";
+const char *ssid = "moto_g22_2897";
+const char *password = "eligijus";
 
-class inp{
-  public:
+class inp {
+public:
   int val = -1;
   const int pin;
   const String id;
+  const bool is_analog;
 
-  inp(int &&_pin, String &&_id): pin(_pin), id(_id){}
+  inp(const int &&_pin, const String &&_id, const bool &&_is_analog = false)
+    : pin(_pin), id(_id), is_analog(_is_analog) {}
 
-  void update(){
+  void update() {
     update_val(get_pin_val());
   }
 
-  int get_pin_val(){
-    return digitalRead(pin);
+  int get_pin_val() {
+    if (this->is_analog) {
+      return analogRead(this->pin);
+    }
+    return digitalRead(this->pin);
   }
 
-  void update_val(const int &_val){
-    if(_val != val){
+  void update_val(const int &_val) {
+    if (_val != val) {
       sync_val(_val);
     }
 
     this->val = _val;
   }
 
-  void sync_val(const int &_val){
+  void sync_val(const int &_val) {
     HTTPClient patch;
 
     patch.begin(address + this->id);  //HTTP
@@ -47,13 +52,12 @@ class inp{
 };
 
 class input_values {
-  public:
+public:
 
   inp reactor_rod_1 = inp(REACTPOR_ROD_1_PIN, "reactor_rod_1");
   inp reactor_rod_2 = inp(REACTPOR_ROD_2_PIN, "reactor_rod_2");
 
-  void update_all()
-  {
+  void update_all() {
     this->reactor_rod_1.update();
     this->reactor_rod_2.update();
   }
